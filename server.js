@@ -27,7 +27,11 @@ const getAccessToken = async () => {
   return response.data.access_token;
 };
 
-// STK Push Route
+// STK Push Route9req
+
+app.get("/", (req, res) => {
+  res.send("✅ Mpesa STK Push API is running!");
+});
 app.post("/stkpush", async (req, res) => {
   try {
     const { phone, amount } = req.body;
