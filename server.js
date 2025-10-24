@@ -2,9 +2,18 @@
 const express = require("express");
 const axios = require("axios");
 require("dotenv").config();
+const cors = require("cors");
 
 const app = express();
 app.use(express.json());
+
+app.use(
+  cors({
+    origin: ["https://front-ten-wine.vercel.app"], // your frontend URL
+    methods: ["GET", "POST"],
+    allowedHeaders: ["Content-Type"],
+  })
+);
 
 // ✅ Safaricom credentials from .env
 const consumerKey = process.env.CONSUMER_KEY;
