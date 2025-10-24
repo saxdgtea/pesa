@@ -9,7 +9,7 @@ app.use(express.json());
 
 app.use(
   cors({
-    origin: ["https://front-ten-wine.vercel.app"], // your frontend URL
+    origin: ["https://front-ten-wine.vercel.app/"], // your frontend URL
     methods: ["GET", "POST"],
     allowedHeaders: ["Content-Type"],
   })
@@ -78,7 +78,7 @@ app.post("/stkpush", async (req, res) => {
         PartyB: shortCode,
         PhoneNumber: phone,
         CallBackURL: callbackUrl,
-        AccountReference: "Test123",
+        AccountReference: "Jeremiah",
         TransactionDesc: "Test Payment",
       },
       { headers: { Authorization: `Bearer ${token}` } }
