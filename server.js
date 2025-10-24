@@ -6,35 +6,47 @@ require("dotenv").config();
 const app = express();
 app.use(express.json());
 
-// Safaricom credentials (from your .env)
+// ✅ Safaricom credentials from .env
 const consumerKey = process.env.CONSUMER_KEY;
 const consumerSecret = process.env.CONSUMER_SECRET;
 const shortCode = process.env.SHORTCODE;
 const passKey = process.env.PASSKEY;
 const callbackUrl = process.env.CALLBACK_URL;
 
-// Generate Access Token
+// ✅ Generate M-Pesa Access Token
 const getAccessToken = async () => {
-  const auth = Buffer.from(`${consumerKey}:${consumerSecret}`).toString(
-    "base64"
-  );
-  const response = await axios.get(
-    "https://sandbox.safaricom.co.ke/oauth/v1/generate?grant_type=client_credentials",
-    {
-      headers: { Authorization: `Basic ${auth}` },
-    }
-  );
-  return response.data.access_token;
+  try {
+    const auth = Buffer.from(`${consumerKey}:${consumerSecret}`).toString(
+      "base64"
+    );
+    const response = await axios.get(
+      "https://sandbox.safaricom.co.ke/oauth/v1/generate?grant_type=client_credentials",
+      { headers: { Authorization: `Basic ${auth}` } }
+    );
+    return response.data.access_token;
+  } catch (error) {
+    console.error(
+      "❌ Failed to get access token:",
+      error.response?.data || error.message
+    );
+    throw new Error("Access token generation failed");
+  }
 };
 
-// STK Push Route9req
-
+// ✅ Root route
 app.get("/", (req, res) => {
   res.send("✅ Mpesa STK Push API is running!");
 });
+
+// ✅ STK Push Route
 app.post("/stkpush", async (req, res) => {
   try {
     const { phone, amount } = req.body;
+
+    if (!phone || !amount) {
+      return res.status(400).json({ error: "Phone and amount are required" });
+    }
+
     const token = await getAccessToken();
 
     const timestamp = new Date()
@@ -52,7 +64,7 @@ app.post("/stkpush", async (req, res) => {
         Password: password,
         Timestamp: timestamp,
         TransactionType: "CustomerPayBillOnline",
-        Amount: amount,
+        Amount: Number(amount),
         PartyA: phone,
         PartyB: shortCode,
         PhoneNumber: phone,
@@ -65,10 +77,20 @@ app.post("/stkpush", async (req, res) => {
 
     res.json(stkResponse.data);
   } catch (err) {
-    console.error(err.response?.data || err.message);
-    res.status(500).json({ error: err.message });
+    console.error("❌ STK Push Error:", err.response?.data || err.message);
+    res.status(500).json({
+      error: "STK Push failed",
+      details: err.response?.data || err.message,
+    });
   }
 });
 
+// ✅ Callback route (required by Safaricom)
+app.post("/callback", (req, res) => {
+  console.log("🔔 Callback received:", req.body);
+  res.status(200).json({ message: "Callback received successfully" });
+});
+
+// ✅ Start server
 const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => console.log(`✅ Server running on port ${PORT}`));
+app.listen(PORT, () => console.log(`🚀 Server running on port ${PORT}`));
