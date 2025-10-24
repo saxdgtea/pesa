@@ -9,7 +9,7 @@ app.use(express.json());
 
 app.use(
   cors({
-    origin: ["https://front-ten-wine.vercel.app/"], // your frontend URL
+    origin: ["https://front-ten-wine.vercel.app"], // your frontend URL
     methods: ["GET", "POST"],
     allowedHeaders: ["Content-Type"],
   })
